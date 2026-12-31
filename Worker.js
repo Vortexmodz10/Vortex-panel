@@ -258,7 +258,11 @@ export default {
     if (path === '/api/referrals/generate' && method === 'POST') {
       const me = await getUser(request, env);
       if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
-      const code = 'VX-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let code = '';
+for (let i = 0; i < 6; i++) {
+  code += chars.charAt(Math.floor(Math.random() * chars.length));
+}
       await env.DB.prepare('INSERT INTO referral_codes (code, created_by, used, created_at) VALUES (?, ?, 0, ?)').bind(code, me.username, new Date().toISOString()).run();
       await log(env, me.username, 'Generated referral ' + code);
       return json({ ok: true, code });
