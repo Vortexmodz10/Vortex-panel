@@ -1,0 +1,8 @@
+name = "vorte-panel"
+main = "Worker.js"
+compatibility_date = "2024-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vortex-db"
+database_id = "0a38be9b-6627-4de6-b494-66872d92d5cc"
