@@ -149,14 +149,26 @@ td{padding:12px 8px;border-bottom:1px solid rgba(26,58,36,.4);}
 
     <div class="content">
       <div class="page" id="p-dash">
-        <div class="ptitle">DASH<span>BOARD</span></div>
-        <div class="stats">
-          <div class="sbox"><div class="slabel">TOTAL USERS</div><div class="sval" id="sU">0</div></div>
-          <div class="sbox"><div class="slabel">LICENSES</div><div class="sval" id="sL">0</div></div>
-          <div class="sbox"><div class="slabel">REFERRALS</div><div class="sval" id="sR">0</div></div>
-          <div class="sbox"><div class="slabel">SUSPENDED</div><div class="sval" id="sS" style="color:var(--red)">0</div></div>
-        </div>
-      </div>
+  <div class="ptitle">DASH<span>BOARD</span></div>
+  <div class="stats">
+    <div class="sbox"><div class="slabel">TOTAL USERS</div><div class="sval" id="sU">0</div></div>
+    <div class="sbox"><div class="slabel">MY LICENSES</div><div class="sval" id="sL">0</div></div>
+    <div class="sbox"><div class="slabel">REFERRALS</div><div class="sval" id="sR">0</div></div>
+    <div class="sbox"><div class="slabel">SUSPENDED</div><div class="sval" id="sS" style="color:var(--red)">0</div></div>
+  </div>
+  <div class="pbox">
+    <h3>🔑 MY GENERATED KEYS (<span id="myKeysCount">0</span>)</h3>
+    <div id="myKeysList"></div>
+  </div>
+  <div class="pbox">
+    <h3>👥 USER ACTIVITY</h3>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+      <div style="margin-bottom:4px;">Total Users: <strong style="color:var(--green)" id="totalUsersCount">0</strong></div>
+      <div>Panel Users: <strong style="color:var(--green)" id="panelUsersCount">0</strong></div>
+    </div>
+    <div id="othersKeysList"></div>
+  </div>
+</div>
 
       <div class="page" id="p-users" style="display:none;">
         <div class="ptitle">USER <span>MANAGEMENT</span></div>
