@@ -8,7 +8,13 @@
 :root{--bg:#040a06;--card:#0a140e;--border:#1a3a24;--green:#00ff66;--green2:#00c853;--glow:rgba(0,255,102,.55);--text:#e6fff0;--muted:#7fa890;--red:#ef4444;--yellow:#eab308;--cyan:#06b6d4;}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;}
 html,body{background:radial-gradient(circle at top,#0a1f12 0%,#040a06 70%);color:var(--text);min-height:100vh;}
-#auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;}
+#auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;position:relative;}
+.auth-menu-btn{position:absolute;top:20px;right:20px;display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:8px;border-radius:8px;background:transparent;border:1px solid var(--border);z-index:20;}
+.auth-menu-btn span{width:24px;height:2.5px;border-radius:3px;background:var(--green);box-shadow:0 0 6px var(--glow);}
+.auth-menu{position:absolute;top:70px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px;z-index:30;display:none;min-width:160px;}
+.auth-menu.open{display:block;}
+.auth-menu a{display:block;padding:10px 14px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;border-radius:8px;}
+.auth-menu a:hover{background:rgba(0,255,102,.1);color:var(--green);}
 .logo{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 0 22px var(--glow);margin-bottom:4px;}
 .logo .ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 24px var(--glow);animation:spin 8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -31,8 +37,6 @@ html,body{background:radial-gradient(circle at top,#0a1f12 0%,#040a06 70%);color
 .pbtn{width:100%;margin-top:16px;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,var(--green),var(--green2));color:#041a0c;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 0 22px var(--glow);}
 .note{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;line-height:1.6;}
 #app{display:none;}
-
-/* TOPBAR with hamburger */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(10,20,14,.94);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
 .topbar .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;letter-spacing:1px;}
 .topbar .ic{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;}
@@ -41,18 +45,8 @@ html,body{background:radial-gradient(circle at top,#0a1f12 0%,#040a06 70%);color
 .chip{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:50px;font-size:12px;}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
 .lbtn{background:transparent;border:1px solid var(--border);color:var(--red);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:16px;}
-.hamburger{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border-radius:8px;background:transparent;border:1px solid var(--border);}
-.hamburger span{width:22px;height:2.5px;border-radius:3px;background:var(--green);box-shadow:0 0 6px var(--glow);}
-
-/* SIDE DRAWER (mobile) */
-.side-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;display:none;}
-.side-overlay.open{display:block;}
-.side{position:fixed;top:0;left:-260px;width:250px;height:100vh;background:var(--card);border-right:1px solid var(--border);z-index:100;transition:left .25s ease;display:flex;flex-direction:column;gap:6px;padding:70px 12px 20px;}
-.side.open{left:0;}
-.side .close-x{position:absolute;top:16px;right:16px;background:transparent;border:none;color:var(--red);font-size:22px;cursor:pointer;}
-
 .layout{display:flex;max-width:1200px;margin:0 auto;gap:18px;padding:18px;}
-.side-desktop{width:220px;display:flex;flex-direction:column;gap:6px;}
+.side{width:220px;display:flex;flex-direction:column;gap:6px;}
 .nav{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:left;}
 .nav.active{background:linear-gradient(90deg,rgba(0,255,102,.15),transparent);border-color:var(--green);color:#fff;}
 .content{flex:1;min-width:0;}
@@ -91,11 +85,21 @@ td{padding:12px 8px;border-bottom:1px solid rgba(26,58,36,.4);}
 .devbadge.full{background:rgba(239,68,68,.15);color:var(--red);}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--green);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:999;transition:transform .3s;}
 #toast.show{transform:translateX(-50%) translateY(0);}
-@media(max-width:768px){.layout{flex-direction:column;padding:14px;}.side-desktop{display:none;}.topbar .brand{font-size:14px;}}
+@media(max-width:768px){.layout{flex-direction:column;padding:14px;}.side{width:100%;flex-direction:row;overflow-x:auto;}.side::-webkit-scrollbar{display:none;}.nav{flex-shrink:0;}}
 </style>
 </head>
 <body>
 <div id="auth">
+  <button class="auth-menu-btn" onclick="toggleAuthMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="auth-menu" id="authMenu">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">About Us</a>
+    <a href="#">Contact</a>
+  </div>
+
   <div class="logo"><div class="ic">🌀</div> VORTEX <span class="rgb-text">MODZ</span></div>
   <div class="sub">VVIP PANEL • SECURE ACCESS</div>
   <button class="create-btn" onclick="switchAuth('register')"><span>👤+</span> CREATE FREE ACCOUNT <span class="badge">FREE</span></button>
@@ -127,37 +131,20 @@ td{padding:12px 8px;border-bottom:1px solid rgba(26,58,36,.4);}
 </div>
 <div id="app">
   <div class="topbar">
-    <div class="brand">
-      <div class="ic">🌀</div> VORTEX <span>MODZ</span>
-    </div>
+    <div class="brand"><div class="ic">🌀</div> VORTEX <span>MODZ</span></div>
     <div class="topbar-right">
       <div class="chip"><span class="dot"></span><span id="who">Owner Account</span></div>
       <button class="lbtn" onclick="doLogout()">⏻</button>
-      <button class="hamburger" onclick="openSide()" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
     </div>
   </div>
 
-  <!-- Mobile side drawer -->
-  <div class="side-overlay" id="sideOverlay" onclick="closeSide()"></div>
-  <aside class="side" id="sideDrawer">
-    <button class="close-x" onclick="closeSide()">✕</button>
-    <button class="nav active" data-p="dash" onclick="show('dash',this);closeSide()"><span>📊</span> Dashboard</button>
-    <button class="nav" data-p="users" id="navUsersM" onclick="show('users',this);closeSide()"><span>👥</span> Users</button>
-    <button class="nav" data-p="refs" id="navRefsM" onclick="show('refs',this);closeSide()"><span>🎁</span> Referrals</button>
-    <button class="nav" data-p="lic" onclick="show('lic',this);closeSide()"><span>🔑</span> Licenses</button>
-    <button class="nav" data-p="logs" id="navLogsM" onclick="show('logs',this);closeSide()"><span>📜</span> Logs</button>
-  </aside>
-
   <div class="layout">
-    <!-- Desktop sidebar -->
-    <nav class="side-desktop">
+    <nav class="side">
       <button class="nav active" data-p="dash" onclick="show('dash',this)"><span>📊</span> Dashboard</button>
-      <button class="nav" data-p="users" id="navUsersD" onclick="show('users',this)" style="display:none;"><span>👥</span> Users</button>
-      <button class="nav" data-p="refs" id="navRefsD" onclick="show('refs',this)" style="display:none;"><span>🎁</span> Referrals</button>
+      <button class="nav" data-p="users" id="navUsers" onclick="show('users',this)" style="display:none;"><span>👥</span> Users</button>
+      <button class="nav" data-p="refs" id="navRefs" onclick="show('refs',this)" style="display:none;"><span>🎁</span> Referrals</button>
       <button class="nav" data-p="lic" onclick="show('lic',this)"><span>🔑</span> Licenses</button>
-      <button class="nav" data-p="logs" id="navLogsD" onclick="show('logs',this)" style="display:none;"><span>📜</span> Logs</button>
+      <button class="nav" data-p="logs" id="navLogs" onclick="show('logs',this)" style="display:none;"><span>📜</span> Logs</button>
     </nav>
 
     <div class="content">
@@ -248,9 +235,7 @@ function toast(m,c){const t=document.getElementById('toast');t.textContent=m;t.s
 function switchAuth(m){document.getElementById('loginF').style.display=m==='login'?'block':'none';document.getElementById('regF').style.display=m==='register'?'block':'none';document.getElementById('tabL').classList.toggle('active',m==='login');document.getElementById('tabR').classList.toggle('active',m==='register');}
 function tp(id,el){const p=document.getElementById(id);p.type=p.type==='password'?'text':'password';el.textContent=p.type==='password'?'🙈':'👁️';}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
-function openSide(){document.getElementById('sideDrawer').classList.add('open');document.getElementById('sideOverlay').classList.add('open');}
-function closeSide(){document.getElementById('sideDrawer').classList.remove('open');document.getElementById('sideOverlay').classList.remove('open');}
+function toggleAuthMenu(){document.getElementById('authMenu').classList.toggle('open');}
 
 async function api(path, opts={}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers||{}) };
@@ -281,10 +266,7 @@ async function doLogin(){
 function applyRoleUI(){
   const isAdmin = me.role === 'admin';
   document.getElementById('who').textContent = isAdmin ? 'Owner Account' : me.username;
-  ['navUsersD','navRefsD','navLogsD','navUsersM','navRefsM','navLogsM'].forEach(id=>{
-    const el = document.getElementById(id);
-    if (el) el.style.display = isAdmin ? 'flex' : 'none';
-  });
+  ['navUsers','navRefs','navLogs'].forEach(id=>{ const el = document.getElementById(id); if (el) el.style.display = isAdmin ? 'flex' : 'none'; });
 }
 
 async function doRegister(){
@@ -303,7 +285,6 @@ function doLogout(){
   document.getElementById('app').style.display='none';
   document.getElementById('auth').style.display='flex';
   document.getElementById('lp').value='';
-  closeSide();
 }
 
 function show(p, el){
