@@ -1,8 +1,6 @@
-// ===== VORTEX MODZ PANEL - Cloudflare Worker Backend =====
 const OWNER_REF = 'VORTEX-OWNER';
 const JWT_SECRET = 'vortex_owner_secret_9988776655_secure';
 
-// ----- Password Hashing (Web Crypto) -----
 async function hashPassword(password) {
   const enc = new TextEncoder();
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -21,8 +19,6 @@ async function verifyPassword(password, stored) {
   const hashHex2 = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
   return hashHex2 === hashHex;
 }
-
-// ----- JWT (HMAC) -----
 function b64url(buf) {
   return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -44,8 +40,6 @@ async function verifyToken(token, secret) {
   if (!ok) throw new Error('Invalid token');
   return JSON.parse(atob(body.replace(/-/g, '+').replace(/_/g, '/')));
 }
-
-// ----- Helpers -----
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -58,7 +52,8 @@ function json(data, status = 200) {
   });
 }
 async function log(env, user, action) {
-  await env.DB.prepare('INSERT INTO logs (user, action) VALUES (?, ?)').bind(user, action).run();
+  const safeUser = (user === 'Vortex_owner') ? 'Owner Account' : user;
+  await env.DB.prepare('INSERT INTO logs (user, action) VALUES (?, ?)').bind(safeUser, action).run();
 }
 async function getUser(request, env) {
   const auth = request.headers.get('Authorization');
@@ -66,7 +61,6 @@ async function getUser(request, env) {
   try { return await verifyToken(auth.split(' ')[1], JWT_SECRET); } catch { return null; }
 }
 
-// ===== Main Worker =====
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -87,7 +81,6 @@ export default {
       return json({ status: 'ok', panel: 'Vortex Modz Backend', time: new Date().toISOString() });
     }
 
-    // Register
     if (path === '/api/register' && method === 'POST') {
       const { username, password, referral } = await request.json();
       const ref = (referral || '').trim().toUpperCase();
@@ -99,26 +92,18 @@ export default {
       const exists = await env.DB.prepare('SELECT id FROM users WHERE LOWER(username)=LOWER(?)').bind(username).first();
       if (exists) return json({ error: 'Username exists' }, 400);
 
-      const refUser = await env.DB.prepare('SELECT * FROM users WHERE ref=?').bind(ref).first();
-      if (!refUser) return json({ error: 'Invalid referral code' }, 400);
-
       if (ref !== OWNER_REF) {
-        const used = await env.DB.prepare('SELECT ref FROM used_refs WHERE ref=?').bind(ref).first();
-        if (used) return json({ error: 'Referral code already used' }, 400);
+        const rc = await env.DB.prepare('SELECT * FROM referral_codes WHERE code=? AND used=0').bind(ref).first();
+        if (!rc) return json({ error: 'Invalid or used referral code' }, 400);
+        await env.DB.prepare('UPDATE referral_codes SET used=1 WHERE code=?').bind(ref).run();
       }
 
-      const newRef = 'VX-' + Math.random().toString(36).substring(2, 10).toUpperCase();
       const hashed = await hashPassword(password);
-      await env.DB.prepare('INSERT INTO users (username, pass, role, status, ref) VALUES (?, ?, ?, ?, ?)').bind(username, hashed, 'user', 'active', newRef).run();
-
-      if (ref !== OWNER_REF) {
-        await env.DB.prepare('INSERT INTO used_refs (ref) VALUES (?)').bind(ref).run();
-      }
+      await env.DB.prepare('INSERT INTO users (username, pass, role, status, ref) VALUES (?, ?, ?, ?, ?)').bind(username, hashed, 'user', 'active', null).run();
       await log(env, username, 'Registered via ' + ref);
       return json({ ok: true, message: 'Account created' });
     }
 
-    // Login
     if (path === '/api/login' && method === 'POST') {
       const { username, password } = await request.json();
       const user = await env.DB.prepare('SELECT * FROM users WHERE LOWER(username)=LOWER(?)').bind(username || '').first();
@@ -132,25 +117,29 @@ export default {
       }
       const token = await signToken({ id: user.id, username: user.username, role: user.role, ref: user.ref }, JWT_SECRET);
       await log(env, user.username, 'Login successful');
-      return json({ token, username: user.username, role: user.role, ref: user.ref });
+      return json({ token, username: user.username, displayName: user.role === 'admin' ? 'Owner Account' : user.username, role: user.role, ref: user.ref });
     }
 
-    // Me
     if (path === '/api/me' && method === 'GET') {
       const me = await getUser(request, env);
       if (!me) return json({ error: 'Unauthorized' }, 401);
-      return json({ username: me.username, role: me.role, ref: me.ref });
+      return json({ username: me.username, displayName: me.role === 'admin' ? 'Owner Account' : me.username, role: me.role, ref: me.ref });
     }
 
-    // Users list
     if (path === '/api/users' && method === 'GET') {
       const me = await getUser(request, env);
       if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
       const { results } = await env.DB.prepare('SELECT id, username, role, status, ref FROM users').all();
-      return json(results);
+      const out = results.map(u => ({
+        id: u.id,
+        username: u.role === 'admin' ? 'Owner Account' : u.username,
+        role: u.role,
+        status: u.status,
+        ref: u.role === 'admin' ? 'VORTEX-OWNER' : u.ref
+      }));
+      return json(out);
     }
 
-    // Toggle user status
     if (path.match(/^\/api\/users\/\d+\/toggle$/) && method === 'POST') {
       const me = await getUser(request, env);
       if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
@@ -164,7 +153,6 @@ export default {
       return json({ ok: true });
     }
 
-    // Delete user
     if (path.match(/^\/api\/users\/\d+$/) && method === 'DELETE') {
       const me = await getUser(request, env);
       if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
@@ -177,46 +165,110 @@ export default {
       return json({ ok: true });
     }
 
-    // Licenses
     if (path === '/api/licenses' && method === 'GET') {
       const me = await getUser(request, env);
-      if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
-      const { results } = await env.DB.prepare('SELECT * FROM licenses ORDER BY id DESC').all();
-      return json(results);
+      if (!me) return json({ error: 'Unauthorized' }, 401);
+      let query, params;
+      if (me.role === 'admin') {
+        query = 'SELECT * FROM licenses ORDER BY rowid DESC';
+        params = [];
+      } else {
+        query = 'SELECT * FROM licenses WHERE created_by=? ORDER BY rowid DESC';
+        params = [me.username];
+      }
+      const stmt = params.length ? env.DB.prepare(query).bind(...params) : env.DB.prepare(query);
+      const { results } = await stmt.all();
+      const out = [];
+      for (const l of results) {
+        const d = await env.DB.prepare('SELECT device_id, last_seen FROM license_devices WHERE key=?').bind(l.key).all();
+        out.push({ ...l, devices: d.results.map(x => ({ id: x.device_id, last: x.last_seen })) });
+      }
+      return json(out);
     }
+
     if (path === '/api/licenses' && method === 'POST') {
       const me = await getUser(request, env);
-      if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
-      const { note } = await request.json();
-      if (!note) return json({ error: 'Note required' }, 400);
+      if (!me) return json({ error: 'Unauthorized' }, 401);
+      const body = await request.json();
+      const note = (body.note || '').trim();
+      const days = parseInt(body.days || '30', 10);
+      const max_devices = parseInt(body.max_devices || '1', 10);
+      if (!note) return json({ error: 'Name required' }, 400);
+      if (!days || days < 1) return json({ error: 'Invalid days' }, 400);
+      if (!max_devices || max_devices < 1) return json({ error: 'Invalid devices' }, 400);
+
       const key = 'VORTEX-' + Math.random().toString(36).substring(2, 8).toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000);
-      await env.DB.prepare('INSERT INTO licenses (key, note) VALUES (?, ?)').bind(key, note).run();
+      const expires_at = new Date(Date.now() + days * 86400000).toISOString();
+
+      await env.DB.prepare(
+        'INSERT INTO licenses (key, note, days, max_devices, expires_at, created_by) VALUES (?, ?, ?, ?, ?, ?)'
+      ).bind(key, note, days, max_devices, expires_at, me.username).run();
+
       await log(env, me.username, 'Generated license ' + key);
-      return json({ ok: true, key });
+      return json({ ok: true, key, days, max_devices, expires_at });
     }
-    if (path.match(/^\/api\/licenses\/\d+$/) && method === 'DELETE') {
+
+    if (path.match(/^\/api\/licenses\/.+$/) && method === 'DELETE') {
       const me = await getUser(request, env);
-      if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
-      const id = path.split('/')[3];
-      await env.DB.prepare('DELETE FROM licenses WHERE id=?').bind(id).run();
-      await log(env, me.username, 'Revoked license id ' + id);
+      if (!me) return json({ error: 'Unauthorized' }, 401);
+      const key = decodeURIComponent(path.split('/')[3]);
+      const lic = await env.DB.prepare('SELECT * FROM licenses WHERE key=?').bind(key).first();
+      if (!lic) return json({ error: 'Not found' }, 404);
+      if (me.role !== 'admin' && lic.created_by !== me.username) return json({ error: 'Not allowed' }, 403);
+      await env.DB.prepare('DELETE FROM licenses WHERE key=?').bind(key).run();
+      await env.DB.prepare('DELETE FROM license_devices WHERE key=?').bind(key).run();
+      await log(env, me.username, 'Revoked license ' + key);
       return json({ ok: true });
     }
 
-    // Logs
+    if (path === '/api/verify' && method === 'POST') {
+      const { key, device_id } = await request.json();
+      if (!key || !device_id) return json({ valid: false, error: 'Key and device_id required' }, 400);
+      const lic = await env.DB.prepare('SELECT * FROM licenses WHERE key=?').bind(key).first();
+      if (!lic) return json({ valid: false, error: 'Invalid key' }, 404);
+      if (lic.expires_at && new Date(lic.expires_at) < new Date()) {
+        return json({ valid: false, error: 'Key expired' }, 403);
+      }
+      const devs = await env.DB.prepare('SELECT device_id FROM license_devices WHERE key=?').bind(key).all();
+      const deviceIds = devs.results.map(d => d.device_id);
+      const isNew = !deviceIds.includes(device_id);
+      if (isNew && deviceIds.length >= (lic.max_devices || 1)) {
+        return json({ valid: false, error: 'Device limit reached' }, 403);
+      }
+      if (isNew) {
+        await env.DB.prepare('INSERT INTO license_devices (key, device_id, last_seen) VALUES (?, ?, ?)').bind(key, device_id, new Date().toISOString()).run();
+      } else {
+        await env.DB.prepare('UPDATE license_devices SET last_seen=? WHERE key=? AND device_id=?').bind(new Date().toISOString(), key, device_id).run();
+      }
+      return json({ valid: true, key, days: lic.days, expires_at: lic.expires_at, max_devices: lic.max_devices });
+    }
+
+    if (path === '/api/referrals' && method === 'GET') {
+      const me = await getUser(request, env);
+      if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
+      const { results } = await env.DB.prepare('SELECT code, created_by, used, created_at FROM referral_codes ORDER BY created_at DESC').all();
+      return json(results.map(r => ({
+        code: r.code,
+        created_by: r.created_by === 'Vortex_owner' ? 'Owner Account' : r.created_by,
+        used: r.used,
+        date: r.created_at
+      })));
+    }
+
+    if (path === '/api/referrals/generate' && method === 'POST') {
+      const me = await getUser(request, env);
+      if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
+      const code = 'VX-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+      await env.DB.prepare('INSERT INTO referral_codes (code, created_by, used, created_at) VALUES (?, ?, 0, ?)').bind(code, me.username, new Date().toISOString()).run();
+      await log(env, me.username, 'Generated referral ' + code);
+      return json({ ok: true, code });
+    }
+
     if (path === '/api/logs' && method === 'GET') {
       const me = await getUser(request, env);
       if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
       const { results } = await env.DB.prepare('SELECT * FROM logs ORDER BY id DESC LIMIT 200').all();
-      return json(results);
-    }
-
-    // Referrals
-    if (path === '/api/referrals' && method === 'GET') {
-      const me = await getUser(request, env);
-      if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
-      const { results } = await env.DB.prepare('SELECT username as user, ref as code, created_at as date FROM users ORDER BY id DESC').all();
-      return json(results);
+      return json(results.map(l => ({ ...l, user: l.user === 'Vortex_owner' ? 'Owner Account' : l.user })));
     }
 
     return json({ error: 'Not found' }, 404);
