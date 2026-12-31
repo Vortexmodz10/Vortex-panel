@@ -278,7 +278,10 @@ async function doLogin(){
 function applyRoleUI(){
   const isAdmin = me.role === 'admin';
   document.getElementById('who').textContent = isAdmin ? 'Owner Account' : me.username;
-  ['navUsers','navRefs','navLogs'].forEach(id=>{ const el = document.getElementById(id); if (el) el.style.display = isAdmin ? 'flex' : 'none'; });
+  ['navUsers','navRefs','navLogs'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.style.display = isAdmin ? 'flex' : 'none';
+  });
 }
 
 async function doRegister(){
