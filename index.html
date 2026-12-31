@@ -309,20 +309,57 @@ function show(p, el){
 
 async function refresh(){
   if (!me) return;
+async function refresh(){
+  if (!me) return;
   try {
     const isAdmin = me.role === 'admin';
-    const licenses = await api('/api/licenses');
-    renderLic(licenses);
-    if (isAdmin) {
-      const [users, referrals, logs] = await Promise.all([api('/api/users'), api('/api/referrals'), api('/api/logs')]);
-      document.getElementById('sU').textContent = users.length;
-      document.getElementById('sL').textContent = licenses.length;
-      document.getElementById('sR').textContent = referrals.length;
-      document.getElementById('sS').textContent = users.filter(u=>u.status==='suspended').length;
-      renderUsers(users); renderRefs(referrals); renderLogs(logs);
-    } else {
-      document.getElementById('sL').textContent = licenses.length;
+    const [licenses, users] = await Promise.all([api('/api/licenses'), api('/api/users')]);
+    const myKeys = licenses.filter(l => l.created_by === me.username);
+    const othersKeys = licenses.filter(l => l.created_by !== me.username);
+
+    document.getElementById('sL').textContent = myKeys.length;
+    const myKeysList = document.getElementById('myKeysList');
+    if (myKeysList) {
+      myKeysList.innerHTML = myKeys.length ? myKeys.map(l => {
+        const used = l.devices ? l.devices.length : 0;
+        return `<div style="font-family:monospace;font-size:11px;color:var(--green);padding:4px 0;border-bottom:1px solid var(--border);">${esc(l.key)} — ${esc(l.note)} (${used}/${l.max_devices||1} devices)</div>`;
+      }).join('') : '<p style="color:var(--muted);font-size:12px;">No keys generated yet.</p>';
     }
+    document.getElementById('myKeysCount').textContent = myKeys.length;
+    document.getElementById('totalUsersCount').textContent = users.length;
+    document.getElementById('panelUsersCount').textContent = users.filter(u=>u.role==='user').length;
+
+    const othersList = document.getElementById('othersKeysList');
+    if (othersList) {
+      const byUser = {};
+      othersKeys.forEach(l => {
+        const owner = (l.created_by === 'Vortex_owner') ? 'PANEL ADMIN VORTEX' : (l.created_by || 'Unknown');
+        byUser[owner] = byUser[owner] || [];
+        byUser[owner].push(l);
+      });
+      const userRows = users.map(u => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;">
+        <span style="color:${u.role==='admin'?'var(--green)':'var(--text)'};font-weight:${u.role==='admin'?'800':'400'};">${esc(u.username)}${u.role==='admin'?' 👑':''}</span>
+        <span style="color:var(--muted);">${u.status==='active'?'🟢':'🔴'} ${u.role}</span>
+      </div>`).join('');
+      const keyRows = Object.keys(byUser).length ? Object.keys(byUser).map(u => {
+        const keys = byUser[u];
+        const keyList = keys.map(l => `<div style="font-family:monospace;font-size:11px;color:var(--green);padding:2px 0;">${esc(l.key)} — ${esc(l.note)}</div>`).join('');
+        return `<div style="margin-top:8px;padding:8px;background:#06100a;border-radius:8px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:var(--text);font-size:12px;">${esc(u)} — ${keys.length} keys</div>
+          <div style="margin-top:4px;">${keyList}</div>
+        </div>`;
+      }).join('') : '<p style="color:var(--muted);font-size:12px;margin-top:8px;">No other users have generated keys yet.</p>';
+      othersList.innerHTML = `<div style="margin-bottom:8px;font-weight:700;font-size:12px;color:var(--muted);">USERS:</div>${userRows}<div style="margin-top:12px;font-weight:700;font-size:12px;color:var(--muted);">KEYS BY USER:</div>${keyRows}`;
+    }
+
+    if (isAdmin) {
+      document.getElementById('sU').textContent = users.length;
+      document.getElementById('sS').textContent = users.filter(u=>u.status==='suspended').length;
+      const [referrals, logs] = await Promise.all([api('/api/referrals'), api('/api/logs')]);
+      document.getElementById('sR').textContent = referrals.length;
+      renderUsers(users); renderRefs(referrals); renderLogs(logs);
+    }
+    renderLic(licenses);
   } catch(e) { toast('❌ ' + e.message, 'var(--red)'); }
 }
 
