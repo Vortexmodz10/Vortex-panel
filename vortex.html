@@ -5,39 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>VORTEX MODZ VVIP PANEL</title>
 <style>
-:root{--bg:#08040f;--card:#150a26;--border:#3d2468;--purple:#a855f7;--purple2:#7c3aed;--glow:rgba(168,85,247,.55);--text:#efe4ff;--muted:#9d88c7;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--cyan:#06b6d4;}
+:root{
+  --bg:#040a06;
+  --card:#0a140e;
+  --border:#1a3a24;
+  --green:#00ff66;
+  --green2:#00c853;
+  --glow:rgba(0,255,102,.55);
+  --text:#e6fff0;
+  --muted:#7fa890;
+  --red:#ef4444;
+  --yellow:#eab308;
+  --cyan:#06b6d4;
+}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;}
-html,body{background:radial-gradient(circle at top,#1a0f2e 0%,#08040f 70%);color:var(--text);min-height:100vh;}
+html,body{
+  background:radial-gradient(circle at top,#0a1f12 0%,#040a06 70%);
+  color:var(--text);
+  min-height:100vh;
+}
 #auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;}
-.logo{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 22px var(--glow);margin-bottom:4px;}
-.logo .ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 24px var(--glow);}
-.sub{color:var(--muted);font-size:11px;letter-spacing:3px;margin-bottom:22px;}
-.acard{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:24px 20px;box-shadow:0 0 40px rgba(124,58,237,.28);}
-.tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--bg);padding:5px;border-radius:14px;}
+.logo{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 0 22px var(--glow);margin-bottom:4px;}
+.logo .ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 24px var(--glow);animation:spin 8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sub{color:var(--muted);font-size:11px;letter-spacing:3px;margin-bottom:20px;}
+.create-btn{position:relative;width:100%;max-width:420px;margin-bottom:10px;padding:16px;border-radius:50px;border:2px solid var(--green);background:rgba(0,255,102,.07);color:#fff;font-size:15px;font-weight:800;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 0 22px var(--glow);transition:.2s;}
+.create-btn:active{transform:scale(.97);}
+.create-btn .badge{position:absolute;top:-10px;right:16px;background:#ff2d55;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:800;}
+.cta-note{margin-bottom:18px;font-size:12px;color:var(--muted);text-align:center;}
+.acard{width:100%;max-width:420px;background:rgba(10,20,14,.92);border:1px solid var(--border);border-radius:22px;padding:24px 20px;box-shadow:0 0 40px rgba(0,255,102,.15);backdrop-filter:blur(10px);}
+.card-title{text-align:center;font-size:20px;font-weight:900;letter-spacing:2px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.rgb-text{
+  background:linear-gradient(90deg,#00ff66,#00e5ff,#a855f7,#ff2d55,#00ff66);
+  background-size:300% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:rgbMove 4s linear infinite;
+  font-weight:900;
+}
+@keyframes rgbMove{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.tabs{display:flex;gap:6px;margin-bottom:18px;background:#06100a;padding:5px;border-radius:14px;}
 .tab{flex:1;padding:11px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;}
-.tab.active{background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;box-shadow:0 0 16px var(--glow);}
+.tab.active{background:linear-gradient(90deg,var(--green),var(--green2));color:#041a0c;box-shadow:0 0 16px var(--glow);}
 .flabel{display:block;font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin:13px 0 6px;}
-.iwrap{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0 12px;}
-.iwrap:focus-within{border-color:var(--purple);box-shadow:0 0 12px var(--glow);}
+.iwrap{display:flex;align-items:center;background:#06100a;border:1px solid var(--border);border-radius:12px;padding:0 12px;}
+.iwrap:focus-within{border-color:var(--green);box-shadow:0 0 12px var(--glow);}
 .iwrap input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:14px;padding:13px 6px;}
 .iico{color:var(--muted);font-size:15px;cursor:pointer;}
-.pbtn{width:100%;margin-top:16px;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 0 22px var(--glow);}
+.pbtn{width:100%;margin-top:16px;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,var(--green),var(--green2));color:#041a0c;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 0 22px var(--glow);}
 .pbtn:active{transform:scale(.97);}
 .note{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;line-height:1.6;}
 #app{display:none;}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(21,10,38,.94);border-bottom:1px solid var(--border);}
-.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;}
-.topbar .ic{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--purple),var(--purple2));display:flex;align-items:center;justify-content:center;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(10,20,14,.94);border-bottom:1px solid var(--border);}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;letter-spacing:1px;}
+.topbar .ic{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;}
+.topbar .brand span{color:var(--green);}
 .chip{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:50px;font-size:12px;}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
 .lbtn{background:transparent;border:1px solid var(--border);color:var(--red);width:36px;height:36px;border-radius:10px;cursor:pointer;}
 .layout{display:flex;max-width:1200px;margin:0 auto;gap:18px;padding:18px;}
 .side{width:220px;display:flex;flex-direction:column;gap:6px;}
 .nav{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:left;}
-.nav.active{background:linear-gradient(90deg,rgba(168,85,247,.2),transparent);border-color:var(--purple);color:#fff;}
+.nav.active{background:linear-gradient(90deg,rgba(0,255,102,.15),transparent);border-color:var(--green);color:#fff;}
 .content{flex:1;min-width:0;}
 .ptitle{font-size:22px;font-weight:900;margin-bottom:18px;}
-.ptitle span{color:var(--purple);}
+.ptitle span{color:var(--green);}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px;}
 .sbox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;}
 .slabel{font-size:11px;color:var(--muted);font-weight:700;}
@@ -45,32 +78,38 @@ html,body{background:radial-gradient(circle at top,#1a0f2e 0%,#08040f 70%);color
 .pbox{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:18px;}
 .pbox h3{font-size:14px;color:var(--muted);margin-bottom:14px;}
 .arow{display:flex;gap:10px;flex-wrap:wrap;}
-.arow input{flex:1;min-width:140px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px;color:#fff;outline:none;}
-.bpurple{background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:800;cursor:pointer;}
-.bsm{padding:6px 10px;font-size:11px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-weight:700;}
+.arow input{flex:1;min-width:140px;background:#06100a;border:1px solid var(--border);border-radius:10px;padding:11px;color:#fff;outline:none;}
+.bpurple{background:linear-gradient(90deg,var(--green),var(--green2));color:#041a0c;border:none;border-radius:10px;padding:11px 18px;font-weight:800;cursor:pointer;}
+.bsm{padding:6px 10px;font-size:11px;border-radius:8px;border:1px solid var(--border);background:#06100a;color:var(--text);cursor:pointer;font-weight:700;}
 .bdanger{border-color:var(--red);color:var(--red);}
 .bgreen{border-color:var(--green);color:var(--green);}
 table{width:100%;border-collapse:collapse;font-size:13px;}
 th{text-align:left;padding:10px 8px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);}
-td{padding:12px 8px;border-bottom:1px solid rgba(61,36,104,.4);}
+td{padding:12px 8px;border-bottom:1px solid rgba(26,58,36,.4);}
 .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;}
-.bactive{background:rgba(34,197,94,.15);color:var(--green);}
+.bactive{background:rgba(0,255,102,.15);color:var(--green);}
 .bsusp{background:rgba(239,68,68,.15);color:var(--red);}
-.badmin{background:rgba(168,85,247,.2);color:var(--purple);}
+.badmin{background:rgba(0,255,102,.25);color:var(--green);}
 .mono{font-family:monospace;font-size:12px;color:var(--cyan);}
-.secret{font-family:monospace;background:var(--bg);padding:10px;border-radius:8px;color:var(--cyan);letter-spacing:2px;font-size:14px;border:1px dashed var(--border);margin:8px 0;word-break:break-all;}
-.keyitem{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-size:12px;color:var(--purple);margin-bottom:8px;}
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--purple);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:999;transition:transform .3s;}
+.secret{font-family:monospace;background:#06100a;padding:10px;border-radius:8px;color:var(--cyan);letter-spacing:2px;font-size:14px;border:1px dashed var(--border);margin:8px 0;word-break:break-all;}
+.keyitem{background:#06100a;border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-size:12px;color:var(--green);margin-bottom:8px;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--green);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:999;transition:transform .3s;}
 #toast.show{transform:translateX(-50%) translateY(0);}
 @media(max-width:768px){.layout{flex-direction:column;padding:14px;}.side{width:100%;flex-direction:row;overflow-x:auto;}.nav{flex-shrink:0;}}
 </style>
 </head>
 <body>
-
 <div id="auth">
-  <div class="logo"><div class="ic">🌀</div> VORTEX <span>MODZ</span></div>
+  <div class="logo"><div class="ic">🌀</div> VORTEX <span class="rgb-text">MODZ</span></div>
   <div class="sub">VVIP PANEL • SECURE ACCESS</div>
+
+  <button class="create-btn" onclick="switchAuth('register')">
+    <span>👤+</span> CREATE FREE ACCOUNT <span class="badge">FREE</span>
+  </button>
+  <p class="cta-note">🎁 Register and use Vortex Panel</p>
+
   <div class="acard">
+    <div class="card-title rgb-text">VORTEX MODZ PANEL</div>
     <div class="tabs">
       <button class="tab active" id="tabL" onclick="switchAuth('login')">LOGIN</button>
       <button class="tab" id="tabR" onclick="switchAuth('register')">REGISTER</button>
@@ -94,8 +133,7 @@ td{padding:12px 8px;border-bottom:1px solid rgba(61,36,104,.4);}
     </div>
   </div>
 </div>
-
-<div id="app">
+  <div id="app">
   <div class="topbar">
     <div class="brand"><div class="ic">🌀</div> VORTEX <span>MODZ</span></div>
     <div style="display:flex;align-items:center;gap:10px;">
@@ -127,7 +165,7 @@ td{padding:12px 8px;border-bottom:1px solid rgba(61,36,104,.4);}
             <div>🟢 Password Hashing: <strong style="color:var(--green)">bcrypt</strong></div>
             <div>🟢 Sessions: <strong style="color:var(--green)">JWT (12h)</strong></div>
             <div>🟢 Rate Limiting: <strong style="color:var(--green)">Server-side</strong></div>
-            <div>🟢 Database: <strong style="color:var(--green)">Server JSON file</strong></div>
+            <div>🟢 Database: <strong style="color:var(--green)">D1 SQLite</strong></div>
           </div>
         </div>
       </div>
@@ -173,13 +211,12 @@ td{padding:12px 8px;border-bottom:1px solid rgba(61,36,104,.4);}
 </div>
 
 <div id="toast"></div>
-
-<script>
-const API = window.location.origin.includes('localhost') ? 'http://localhost:3000' : window.location.origin;
+  <script>
+const API = 'https://vorte-panel.vortexmodz.workers.dev';
 let token = localStorage.getItem('vx_token') || '';
 let me = null;
 
-function toast(m,c){const t=document.getElementById('toast');t.textContent=m;t.style.borderColor=c||'var(--purple)';t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+function toast(m,c){const t=document.getElementById('toast');t.textContent=m;t.style.borderColor=c||'var(--green)';t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
 function switchAuth(m){document.getElementById('loginF').style.display=m==='login'?'block':'none';document.getElementById('regF').style.display=m==='register'?'block':'none';document.getElementById('tabL').classList.toggle('active',m==='login');document.getElementById('tabR').classList.toggle('active',m==='register');}
 function tp(id,el){const p=document.getElementById(id);p.type=p.type==='password'?'text':'password';el.textContent=p.type==='password'?'🙈':'👁️';}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -323,3 +360,4 @@ function renderLogs(logs){
 </script>
 </body>
 </html>
+  
