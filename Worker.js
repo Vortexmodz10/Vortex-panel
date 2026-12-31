@@ -127,18 +127,20 @@ export default {
     }
 
     if (path === '/api/users' && method === 'GET') {
-      const me = await getUser(request, env);
-      if (!me || me.role !== 'admin') return json({ error: 'Admin only' }, 403);
-      const { results } = await env.DB.prepare('SELECT id, username, role, status, ref FROM users').all();
-      const out = results.map(u => ({
-        id: u.id,
-        username: u.role === 'admin' ? 'Owner Account' : u.username,
-        role: u.role,
-        status: u.status,
-        ref: u.role === 'admin' ? 'VORTEX-OWNER' : u.ref
-      }));
-      return json(out);
-    }
+  const me = await getUser(request, env);
+  if (!me) return json({ error: 'Unauthorized' }, 401);
+  const { results } = await env.DB.prepare('SELECT id, username, role, status, ref FROM users').all();
+  const out = results
+    .filter(u => me.role === 'admin' || u.role !== 'admin')
+    .map(u => ({
+      id: u.id,
+      username: u.role === 'admin' ? 'PANEL ADMIN VORTEX' : u.username,
+      role: u.role,
+      status: u.status,
+      ref: u.role === 'admin' ? 'VORTEX-OWNER' : u.ref
+    }));
+  return json(out);
+}
 
     if (path.match(/^\/api\/users\/\d+\/toggle$/) && method === 'POST') {
       const me = await getUser(request, env);
