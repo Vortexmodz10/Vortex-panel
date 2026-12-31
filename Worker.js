@@ -166,25 +166,18 @@ export default {
     }
 
     if (path === '/api/licenses' && method === 'GET') {
-      const me = await getUser(request, env);
-      if (!me) return json({ error: 'Unauthorized' }, 401);
-      let query, params;
-      if (me.role === 'admin') {
-        query = 'SELECT * FROM licenses ORDER BY rowid DESC';
-        params = [];
-      } else {
-        query = 'SELECT * FROM licenses WHERE created_by=? ORDER BY rowid DESC';
-        params = [me.username];
-      }
-      const stmt = params.length ? env.DB.prepare(query).bind(...params) : env.DB.prepare(query);
-      const { results } = await stmt.all();
-      const out = [];
-      for (const l of results) {
-        const d = await env.DB.prepare('SELECT device_id, last_seen FROM license_devices WHERE key=?').bind(l.key).all();
-        out.push({ ...l, devices: d.results.map(x => ({ id: x.device_id, last: x.last_seen })) });
-      }
-      return json(out);
-    }
+    if (path === '/api/licenses' && method === 'GET') {
+  const me = await getUser(request, env);
+  if (!me) return json({ error: 'Unauthorized' }, 401);
+  const { results } = await env.DB.prepare('SELECT * FROM licenses ORDER BY rowid DESC').all();
+  const out = [];
+  for (const l of results) {
+    if (me.role !== 'admin' && l.created_by === 'Vortex_owner') continue;
+    const d = await env.DB.prepare('SELECT device_id, last_seen FROM license_devices WHERE key=?').bind(l.key).all();
+    out.push({ ...l, devices: d.results.map(x => ({ id: x.device_id, last: x.last_seen })) });
+  }
+  return json(out);
+}
 
     if (path === '/api/licenses' && method === 'POST') {
       const me = await getUser(request, env);
