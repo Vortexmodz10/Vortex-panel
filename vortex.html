@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VORTEX MODZ VVIP PANEL</title>
+<style>
+:root{--bg:#08040f;--card:#150a26;--border:#3d2468;--purple:#a855f7;--purple2:#7c3aed;--glow:rgba(168,85,247,.55);--text:#efe4ff;--muted:#9d88c7;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--cyan:#06b6d4;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;}
+html,body{background:radial-gradient(circle at top,#1a0f2e 0%,#08040f 70%);color:var(--text);min-height:100vh;}
+#auth{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;}
+.logo{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 22px var(--glow);margin-bottom:4px;}
+.logo .ic{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 24px var(--glow);}
+.sub{color:var(--muted);font-size:11px;letter-spacing:3px;margin-bottom:22px;}
+.acard{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:24px 20px;box-shadow:0 0 40px rgba(124,58,237,.28);}
+.tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--bg);padding:5px;border-radius:14px;}
+.tab{flex:1;padding:11px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;}
+.tab.active{background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;box-shadow:0 0 16px var(--glow);}
+.flabel{display:block;font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin:13px 0 6px;}
+.iwrap{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:0 12px;}
+.iwrap:focus-within{border-color:var(--purple);box-shadow:0 0 12px var(--glow);}
+.iwrap input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:14px;padding:13px 6px;}
+.iico{color:var(--muted);font-size:15px;cursor:pointer;}
+.pbtn{width:100%;margin-top:16px;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 0 22px var(--glow);}
+.pbtn:active{transform:scale(.97);}
+.note{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;line-height:1.6;}
+#app{display:none;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(21,10,38,.94);border-bottom:1px solid var(--border);}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;}
+.topbar .ic{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--purple),var(--purple2));display:flex;align-items:center;justify-content:center;}
+.chip{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--border);padding:6px 12px;border-radius:50px;font-size:12px;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);}
+.lbtn{background:transparent;border:1px solid var(--border);color:var(--red);width:36px;height:36px;border-radius:10px;cursor:pointer;}
+.layout{display:flex;max-width:1200px;margin:0 auto;gap:18px;padding:18px;}
+.side{width:220px;display:flex;flex-direction:column;gap:6px;}
+.nav{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:left;}
+.nav.active{background:linear-gradient(90deg,rgba(168,85,247,.2),transparent);border-color:var(--purple);color:#fff;}
+.content{flex:1;min-width:0;}
+.ptitle{font-size:22px;font-weight:900;margin-bottom:18px;}
+.ptitle span{color:var(--purple);}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px;}
+.sbox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;}
+.slabel{font-size:11px;color:var(--muted);font-weight:700;}
+.sval{font-size:26px;font-weight:900;margin-top:6px;}
+.pbox{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:18px;}
+.pbox h3{font-size:14px;color:var(--muted);margin-bottom:14px;}
+.arow{display:flex;gap:10px;flex-wrap:wrap;}
+.arow input{flex:1;min-width:140px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px;color:#fff;outline:none;}
+.bpurple{background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:800;cursor:pointer;}
+.bsm{padding:6px 10px;font-size:11px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;font-weight:700;}
+.bdanger{border-color:var(--red);color:var(--red);}
+.bgreen{border-color:var(--green);color:var(--green);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:10px 8px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);}
+td{padding:12px 8px;border-bottom:1px solid rgba(61,36,104,.4);}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;}
+.bactive{background:rgba(34,197,94,.15);color:var(--green);}
+.bsusp{background:rgba(239,68,68,.15);color:var(--red);}
+.badmin{background:rgba(168,85,247,.2);color:var(--purple);}
+.mono{font-family:monospace;font-size:12px;color:var(--cyan);}
+.secret{font-family:monospace;background:var(--bg);padding:10px;border-radius:8px;color:var(--cyan);letter-spacing:2px;font-size:14px;border:1px dashed var(--border);margin:8px 0;word-break:break-all;}
+.keyitem{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-size:12px;color:var(--purple);margin-bottom:8px;}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:1px solid var(--purple);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:700;z-index:999;transition:transform .3s;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+@media(max-width:768px){.layout{flex-direction:column;padding:14px;}.side{width:100%;flex-direction:row;overflow-x:auto;}.nav{flex-shrink:0;}}
+</style>
+</head>
+<body>
+
+<div id="auth">
+  <div class="logo"><div class="ic">🌀</div> VORTEX <span>MODZ</span></div>
+  <div class="sub">VVIP PANEL • SECURE ACCESS</div>
+  <div class="acard">
+    <div class="tabs">
+      <button class="tab active" id="tabL" onclick="switchAuth('login')">LOGIN</button>
+      <button class="tab" id="tabR" onclick="switchAuth('register')">REGISTER</button>
+    </div>
+    <div id="loginF">
+      <label class="flabel">USERNAME</label>
+      <div class="iwrap"><input type="text" id="lu" placeholder="Enter username"><span class="iico">👤</span></div>
+      <label class="flabel">PASSWORD</label>
+      <div class="iwrap"><input type="password" id="lp" placeholder="Enter password"><span class="iico" onclick="tp('lp',this)">🙈</span></div>
+      <button class="pbtn" onclick="doLogin()">🔓 SECURE LOGIN</button>
+    </div>
+    <div id="regF" style="display:none;">
+      <label class="flabel">REFERRAL CODE (REQUIRED)</label>
+      <div class="iwrap"><input type="text" id="rr" placeholder="Enter referral code"><span class="iico">🎁</span></div>
+      <label class="flabel">USERNAME</label>
+      <div class="iwrap"><input type="text" id="ru" placeholder="Choose username"><span class="iico">👤</span></div>
+      <label class="flabel">PASSWORD</label>
+      <div class="iwrap"><input type="password" id="rp" placeholder="Min 6 characters"><span class="iico" onclick="tp('rp',this)">🙈</span></div>
+      <button class="pbtn" onclick="doRegister()">📝 CREATE ACCOUNT</button>
+      <p class="note">⚠️ One referral code = one account (except owner's code)</p>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="brand"><div class="ic">🌀</div> VORTEX <span>MODZ</span></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="chip"><span class="dot"></span><span id="who">Owner</span></div>
+      <button class="lbtn" onclick="doLogout()">⏻</button>
+    </div>
+  </div>
+  <div class="layout">
+    <nav class="side">
+      <button class="nav active" data-p="dash" onclick="show('dash',this)"><span>📊</span> Dashboard</button>
+      <button class="nav" data-p="users" onclick="show('users',this)"><span>👥</span> Users</button>
+      <button class="nav" data-p="refs" onclick="show('refs',this)"><span>🎁</span> Referrals</button>
+      <button class="nav" data-p="lic" onclick="show('lic',this)"><span>🔑</span> Licenses</button>
+      <button class="nav" data-p="logs" onclick="show('logs',this)"><span>📜</span> Logs</button>
+    </nav>
+    <div class="content">
+      <div class="page" id="p-dash">
+        <div class="ptitle">DASH<span>BOARD</span></div>
+        <div class="stats">
+          <div class="sbox"><div class="slabel">TOTAL USERS</div><div class="sval" id="sU">0</div></div>
+          <div class="sbox"><div class="slabel">LICENSES</div><div class="sval" id="sL">0</div></div>
+          <div class="sbox"><div class="slabel">REFERRALS</div><div class="sval" id="sR">0</div></div>
+          <div class="sbox"><div class="slabel">SUSPENDED</div><div class="sval" id="sS" style="color:var(--red)">0</div></div>
+        </div>
+        <div class="pbox">
+          <h3>🔐 REAL BACKEND ACTIVE</h3>
+          <div style="font-size:13px;line-height:2;color:var(--muted);">
+            <div>🟢 Server: <strong style="color:var(--green)">Connected</strong></div>
+            <div>🟢 Password Hashing: <strong style="color:var(--green)">bcrypt</strong></div>
+            <div>🟢 Sessions: <strong style="color:var(--green)">JWT (12h)</strong></div>
+            <div>🟢 Rate Limiting: <strong style="color:var(--green)">Server-side</strong></div>
+            <div>🟢 Database: <strong style="color:var(--green)">Server JSON file</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="p-users" style="display:none;">
+        <div class="ptitle">USER <span>MANAGEMENT</span></div>
+        <div class="pbox">
+          <h3>👥 ALL USERS</h3>
+          <table><thead><tr><th>USERNAME</th><th>ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="uT"></tbody></table>
+        </div>
+      </div>
+
+      <div class="page" id="p-refs" style="display:none;">
+        <div class="ptitle">REFERRAL <span>SYSTEM</span></div>
+        <div class="pbox">
+          <h3>🎁 YOUR REFERRAL CODE</h3>
+          <div class="secret" id="myRef">—</div>
+        </div>
+        <div class="pbox">
+          <h3>📋 REFERRAL SIGNUPS</h3>
+          <table><thead><tr><th>USER</th><th>CODE USED</th><th>DATE</th></tr></thead><tbody id="rT"></tbody></table>
+        </div>
+      </div>
+
+      <div class="page" id="p-lic" style="display:none;">
+        <div class="ptitle">LICENSE <span>MANAGEMENT</span></div>
+        <div class="pbox">
+          <h3>🔑 GENERATE NEW LICENSE</h3>
+          <div class="arow"><input type="text" id="lnote" placeholder="Assign to user/note..."><button class="bpurple" onclick="genLic()">⚡ GENERATE</button></div>
+          <div id="licList" style="margin-top:14px;"></div>
+        </div>
+      </div>
+
+      <div class="page" id="p-logs" style="display:none;">
+        <div class="ptitle">ACTIVITY <span>LOGS</span></div>
+        <div class="pbox">
+          <h3>📜 RECENT ACTIVITY</h3>
+          <table><thead><tr><th>TIME</th><th>USER</th><th>ACTION</th></tr></thead><tbody id="lT"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = window.location.origin.includes('localhost') ? 'http://localhost:3000' : window.location.origin;
+let token = localStorage.getItem('vx_token') || '';
+let me = null;
+
+function toast(m,c){const t=document.getElementById('toast');t.textContent=m;t.style.borderColor=c||'var(--purple)';t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+function switchAuth(m){document.getElementById('loginF').style.display=m==='login'?'block':'none';document.getElementById('regF').style.display=m==='register'?'block':'none';document.getElementById('tabL').classList.toggle('active',m==='login');document.getElementById('tabR').classList.toggle('active',m==='register');}
+function tp(id,el){const p=document.getElementById(id);p.type=p.type==='password'?'text':'password';el.textContent=p.type==='password'?'🙈':'👁️';}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function api(path, opts={}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers||{}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API + path, { ...opts, headers });
+  const data = await res.json().catch(()=>({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function doLogin(){
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value.trim();
+  if (!u || !p) return toast('⚠️ Username & password bharo','var(--yellow)');
+  try {
+    const d = await api('/api/login', { method:'POST', body: JSON.stringify({ username:u, password:p }) });
+    token = d.token; me = d;
+    localStorage.setItem('vx_token', token);
+    document.getElementById('auth').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('who').textContent = d.username + ' (' + d.role + ')';
+    refresh();
+  } catch(e) { toast('❌ ' + e.message, 'var(--red)'); }
+}
+
+async function doRegister(){
+  const ref = document.getElementById('rr').value.trim();
+  const u = document.getElementById('ru').value.trim();
+  const p = document.getElementById('rp').value.trim();
+  if (!ref) return toast('⚠️ Referral code zaroori hai!','var(--yellow)');
+  if (!u || !p) return toast('⚠️ Username & password bharo','var(--yellow)');
+  try {
+    await api('/api/register', { method:'POST', body: JSON.stringify({ username:u, password:p, referral:ref }) });
+    toast('✅ Account ban gaya! Ab login karo.','var(--green)');
+    switchAuth('login');
+    document.getElementById('lu').value = u;
+  } catch(e) { toast('❌ ' + e.message, 'var(--red)'); }
+}
+
+function doLogout(){
+  token=''; me=null; localStorage.removeItem('vx_token');
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth').style.display='flex';
+  document.getElementById('lp').value='';
+}
+
+function show(p, el){
+  document.querySelectorAll('.page').forEach(x=>x.style.display='none');
+  document.getElementById('p-'+p).style.display='block';
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  el?.classList.add('active');
+  refresh();
+}
+
+async function refresh(){
+  if (!me) return;
+  try {
+    const [users, licenses, referrals, logs] = await Promise.all([
+      me.role === 'admin' ? api('/api/users') : Promise.resolve([]),
+      me.role === 'admin' ? api('/api/licenses') : Promise.resolve([]),
+      me.role === 'admin' ? api('/api/referrals') : Promise.resolve([]),
+      me.role === 'admin' ? api('/api/logs') : Promise.resolve([])
+    ]);
+    if (me.role === 'admin') {
+      document.getElementById('sU').textContent = users.length;
+      document.getElementById('sL').textContent = licenses.length;
+      document.getElementById('sR').textContent = referrals.length;
+      document.getElementById('sS').textContent = users.filter(u=>u.status==='suspended').length;
+      renderUsers(users);
+      renderRefs(referrals);
+      renderLic(licenses);
+      renderLogs(logs);
+    }
+    document.getElementById('myRef').textContent = me.ref || '—';
+  } catch(e) { toast('❌ ' + e.message, 'var(--red)'); }
+}
+
+function renderUsers(users){
+  const tb = document.getElementById('uT'); if (!tb) return;
+  tb.innerHTML = users.map(u=>`
+    <tr>
+      <td><strong>${esc(u.username)}</strong></td>
+      <td><span class="badge ${u.role==='admin'?'badmin':''}">${u.role.toUpperCase()}</span></td>
+      <td><span class="badge ${u.status==='active'?'bactive':'bsusp'}">${u.status.toUpperCase()}</span></td>
+      <td>${u.role==='admin'?'<span style="color:var(--muted);font-size:11px;">🔒 Protected</span>':`
+        <button class="bsm ${u.status==='active'?'bdanger':'bgreen'}" onclick="toggleS(${u.id})">${u.status==='active'?'🚫 Suspend':'✅ Activate'}</button>
+        <button class="bsm bdanger" onclick="delU(${u.id})">🗑️</button>`}
+      </td>
+    </tr>`).join('');
+}
+async function toggleS(id){
+  try { await api(`/api/users/${id}/toggle`, { method:'POST' }); refresh(); toast('✅ Updated','var(--green)'); }
+  catch(e) { toast('❌ ' + e.message,'var(--red)'); }
+}
+async function delU(id){
+  if (!confirm('Delete this user?')) return;
+  try { await api(`/api/users/${id}`, { method:'DELETE' }); refresh(); toast('🗑️ Deleted','var(--red)'); }
+  catch(e) { toast('❌ ' + e.message,'var(--red)'); }
+}
+function renderRefs(refs){
+  const tb = document.getElementById('rT'); if (!tb) return;
+  tb.innerHTML = refs.map(r=>`<tr><td>${esc(r.user)}</td><td class="mono">${esc(r.code)}</td><td style="font-size:11px;color:var(--muted)">${new Date(r.date).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--muted)">No referrals</td></tr>';
+}
+async function genLic(){
+  const note = document.getElementById('lnote').value.trim();
+  if (!note) return toast('⚠️ Note bharo','var(--yellow)');
+  try {
+    const d = await api('/api/licenses', { method:'POST', body: JSON.stringify({ note }) });
+    document.getElementById('lnote').value = '';
+    refresh(); toast('🔑 ' + d.key,'var(--green)');
+  } catch(e) { toast('❌ ' + e.message,'var(--red)'); }
+}
+function renderLic(lics){
+  const b = document.getElementById('licList'); if (!b) return;
+  b.innerHTML = lics.length ? lics.map((l,i)=>`<div class="keyitem"><span>${esc(l.key)} <small style="color:var(--muted)">(${esc(l.note)})</small></span><button class="bsm bdanger" onclick="revokeL(${i})">Revoke</button></div>`).join('') : '<p style="color:var(--muted);font-size:13px;">No licenses.</p>';
+}
+async function revokeL(i){
+  try { await api(`/api/licenses/${i}`, { method:'DELETE' }); refresh(); toast('🔒 Revoked','var(--red)'); }
+  catch(e) { toast('❌ ' + e.message,'var(--red)'); }
+}
+function renderLogs(logs){
+  const tb = document.getElementById('lT'); if (!tb) return;
+  tb.innerHTML = logs.map(l=>`<tr><td style="font-size:11px;color:var(--muted)">${new Date(l.time).toLocaleString()}</td><td>${esc(l.user)}</td><td>${esc(l.action)}</td></tr>`).join('');
+}
+
+(async () => {
+  if (token) {
+    try {
+      const d = await api('/api/me');
+      me = d;
+      document.getElementById('auth').style.display='none';
+      document.getElementById('app').style.display='block';
+      document.getElementById('who').textContent = d.username + ' (' + d.role + ')';
+      refresh();
+    } catch { token=''; localStorage.removeItem('vx_token'); }
+  }
+})();
+</script>
+</body>
+</html>
