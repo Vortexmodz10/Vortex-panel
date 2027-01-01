@@ -166,8 +166,6 @@ export default {
       await log(env, me.username, 'Deleted ' + u.username);
       return json({ ok: true });
     }
-
-    if (path === '/api/licenses' && method === 'GET') {
     if (path === '/api/licenses' && method === 'GET') {
   const me = await getUser(request, env);
   if (!me) return json({ error: 'Unauthorized' }, 401);
@@ -179,8 +177,8 @@ export default {
     out.push({ ...l, devices: d.results.map(x => ({ id: x.device_id, last: x.last_seen })) });
   }
   return json(out);
-}
-
+    }
+    
     if (path === '/api/licenses' && method === 'POST') {
       const me = await getUser(request, env);
       if (!me) return json({ error: 'Unauthorized' }, 401);
